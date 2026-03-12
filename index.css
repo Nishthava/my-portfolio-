@@ -1,0 +1,1389 @@
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --lavender: #c4b1d4;
+  --lavender-lt: #e8dff0;
+  --lavender-dk: #9b7fbf;
+  --pink: #f2c4c4;
+  --pink-lt: #fae3e3;
+  --pink-dk: #d4929a;
+  --blue: #b8d4e8;
+  --blue-dk: #7fafc8;
+
+  --paper: #f5ece0;
+  --paper-dk: #e8dac8;
+  --paper-edge: #d4c4a8;
+
+  /* Cover gradient — used for front AND back cover */
+  --cov-a: #b89fd4;
+  --cov-b: #d4a5b8;
+  --cov-c: #c9a0c1;
+  --cover-grad: linear-gradient(145deg, var(--cov-a) 0%, var(--cov-b) 45%, var(--cov-c) 100%);
+
+  --ink: #3d2e1e;
+  --ink-mid: #6b5a48;
+  --ink-lt: #9a8b76;
+  --ink-accent: #7b5ea7;
+
+  --pw: 400px;
+  /* single page width */
+  --ph: 560px;
+  /* page height */
+  --flip-dur: 0.8s;
+  --flip-ease: ease-in-out;
+  --open-dur: 0.8s;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(160deg, #f0ebfb 0%, #fdf0f5 50%, #eaf3fb 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   SPRING PETAL BACKGROUND
+   ============================================================ */
+.flowers-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+.controls {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 8px 20px;
+  border-radius: 40px;
+  border: 1px solid rgba(196, 177, 212, 0.25);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.controls.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.nav-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-mid);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.22s ease;
+}
+
+.nav-btn:hover {
+  background: rgba(196, 177, 212, 0.2);
+  color: var(--ink);
+}
+
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.page-info {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.88rem;
+  color: var(--ink-lt);
+  min-width: 100px;
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   HINT
+   ============================================================ */
+.hint {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  font-size: 0.78rem;
+  color: var(--ink-lt);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  padding: 7px 20px;
+  border-radius: 24px;
+  border: 1px solid rgba(196, 177, 212, 0.2);
+  animation: hintBob 3s ease-in-out infinite;
+  transition: opacity 0.35s ease;
+  white-space: nowrap;
+}
+
+.hint.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes hintBob {
+
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  50% {
+    transform: translateX(-50%) translateY(-4px);
+  }
+}
+
+/* ============================================================
+   BOOK SCENE
+   ============================================================
+   KEY: starts at --pw wide (single cover page).
+        On .open class, expands to 2*--pw (two-page spread).
+   NO filter: would flatten preserve-3d.
+   ============================================================ */
+.book-scene {
+  perspective: 3000px;
+  perspective-origin: 50% 50%;
+  z-index: 10;
+  position: relative;
+
+  /* Closed: single page width */
+  width: var(--pw);
+  height: var(--ph);
+
+  /* Smooth width expansion when opening — use same ease as flips for sync */
+  transition: width var(--open-dur) var(--flip-ease);
+}
+
+.book-scene.open {
+  width: calc(var(--pw) * 2);
+}
+
+/* Shadow under the entire book */
+.book-scene::after {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  left: 8%;
+  right: 8%;
+  height: 24px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(60, 30, 20, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 50%;
+  transition: left var(--open-dur) ease, right var(--open-dur) ease;
+}
+
+/* ============================================================
+   BOOK
+   ============================================================ */
+.book {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  border-radius: 4px;
+  /* Outer shadow on the book block itself */
+  box-shadow:
+    0 8px 40px rgba(60, 30, 20, 0.16),
+    0 2px 8px rgba(60, 30, 20, 0.10);
+}
+
+/* Spine shadow line (only visible when book open) */
+.book::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg,
+      rgba(0, 0, 0, 0.13),
+      rgba(0, 0, 0, 0.04) 30%,
+      rgba(0, 0, 0, 0.00) 50%,
+      rgba(0, 0, 0, 0.04) 70%,
+      rgba(0, 0, 0, 0.13));
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--open-dur) ease;
+}
+
+.book-scene.open .book::after {
+  opacity: 1;
+}
+
+/* ============================================================
+   HARDCOVER SPINE DEPTH (visible on right side when closed)
+   ============================================================ */
+.book-spine {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: -8px;
+  width: 10px;
+  background: linear-gradient(180deg,
+      rgba(140, 100, 160, 0.55) 0%,
+      rgba(170, 120, 140, 0.45) 100%);
+  border-radius: 0 3px 3px 0;
+  z-index: 5;
+  transform-origin: left center;
+  transform: rotateY(-90deg) translateX(-50%) scaleX(0.5);
+  /* CSS 3D side face illusion */
+  box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  transition: opacity var(--open-dur) ease;
+}
+
+.book-scene.open .book-spine {
+  opacity: 0;
+}
+
+/* ============================================================
+   PAGE STACK ILLUSION (visible on right edge of cover)
+   ============================================================ */
+.cover-page-stack {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: -4px;
+  width: 5px;
+  background: repeating-linear-gradient(0deg,
+      rgba(245, 236, 224, 0.8) 0px,
+      rgba(245, 236, 224, 0.8) 1px,
+      rgba(210, 190, 165, 0.6) 1px,
+      rgba(210, 190, 165, 0.6) 2px,
+      rgba(245, 236, 224, 0.8) 2px,
+      rgba(245, 236, 224, 0.8) 3px);
+  border-radius: 0 2px 2px 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ============================================================
+   STATIC PANELS (z=0, always behind all leaves)
+   ============================================================ */
+.page-static {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.page-static-left {
+  left: 0;
+  background-color: var(--paper);
+  /* Now beige */
+  border-radius: 4px 0 0 4px;
+}
+
+.page-static-right {
+  right: 0;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--paper);
+  /* Now beige */
+}
+
+/* ============================================================
+   BACK COVER CLOSED STATE
+   When all leaves are flipped, scene collapses to a single centered page.
+   ============================================================ */
+#back-cover-panel {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  border-radius: 4px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--cover-grad);
+  /* Ensure gradient background */
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.2);
+}
+
+#back-cover-panel .cover-body {
+  padding: 40px;
+}
+
+#back-cover-panel .bci-thanks {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem !important;
+  font-style: italic;
+  color: #fff;
+  margin-bottom: 20px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.back-cover-closed #back-cover-panel {
+  display: flex;
+}
+
+/* Hide the book (all its 3D leaves) behind the overlay to prevent bleed-through */
+.back-cover-closed .book {
+  visibility: hidden;
+}
+
+/* Clip any overflowing flipped-leaf content when closed */
+.back-cover-closed {
+  overflow: hidden;
+}
+
+
+
+/* Endpaper (left static panel content) */
+.endpaper {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 40px;
+}
+
+.endpaper-motif {
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.18);
+  animation: petalDrift 5s ease-in-out infinite;
+}
+
+.endpaper-motif:nth-child(even) {
+  animation-delay: 1.8s;
+}
+
+/* ============================================================
+   LEAVES
+   ============================================================
+   Each leaf occupies the RIGHT half of the open book.
+   (left: 50%, width: 50%, transform-origin: left center)
+   rotateY(-180deg) swings the leaf to the left half.
+   ============================================================ */
+.leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform var(--flip-dur) var(--flip-ease), z-index 0s;
+  transition-delay: 0s, 0s;
+  cursor: pointer;
+}
+
+/* When book is CLOSED, the cover leaf (leaf0) fills the entire scene */
+.book-scene:not(.open) .leaf-cover {
+  left: 0;
+  width: 100%;
+}
+
+.leaf.flipped {
+  transform: rotateY(-180deg);
+}
+
+/* While flipping, lift the page slightly in 3D space */
+.leaf.flipping {
+  z-index: 100 !important;
+}
+
+/* ============================================================
+   LEAF FACES
+   ============================================================ */
+.leaf-face {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.leaf-front {
+  z-index: 1;
+  border-radius: 0 4px 4px 0;
+}
+
+.leaf-back {
+  transform: rotateY(180deg);
+  border-radius: 4px 0 0 4px;
+}
+
+/* While the cover is unflipped, its front face takes the whole width */
+.book-scene:not(.open) .leaf-cover .leaf-front {
+  border-radius: 4px;
+}
+
+/* Edge shadow on each face */
+.leaf-front::after,
+.leaf-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.leaf-front::after {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.08) 100%);
+  opacity: 0;
+  transition: opacity calc(var(--flip-dur) * 0.5) ease;
+}
+
+.leaf-back::after {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.08) 100%);
+  opacity: 0;
+  transition: opacity calc(var(--flip-dur) * 0.5) ease;
+}
+
+/* When flipping, show shadow on the inner side */
+.leaf.flipping .leaf-front::after {
+  opacity: 1;
+}
+
+.leaf.flipping .leaf-back::after {
+  opacity: 1;
+}
+
+/* ============================================================
+   PAPER TEXTURE (applied to .paper-bg elements)
+   ============================================================ */
+.paper-bg {
+  background-color: var(--paper);
+  /* Force solid beige */
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 0%, transparent 5%, transparent 95%, rgba(0, 0, 0, 0.02) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.01) 0%, transparent 4%, transparent 96%, rgba(0, 0, 0, 0.01) 100%),
+    repeating-linear-gradient(0deg, transparent 0px, transparent 31px, rgba(170, 150, 120, 0.04) 31px, rgba(170, 150, 120, 0.04) 32px);
+}
+
+/* ============================================================
+   COVER FACE (shared by front & back covers)
+   ============================================================ */
+.cover-front,
+.back-cover-face {
+  background: var(--cover-grad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  position: relative;
+  /* Subtle linen weave texture overlay */
+  background-image:
+    var(--cover-grad),
+    repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255, 255, 255, 0.012) 4px, rgba(255, 255, 255, 0.012) 8px),
+    repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(255, 255, 255, 0.008) 4px, rgba(255, 255, 255, 0.008) 8px);
+}
+
+/* Corner ornaments (thin white rules) */
+.cover-ornament {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cover-ornament-tl {
+  top: 16px;
+  left: 16px;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 3px 0 0 0;
+}
+
+.cover-ornament-tr {
+  top: 16px;
+  right: 16px;
+  border-left: none;
+  border-bottom: none;
+  border-radius: 0 3px 0 0;
+}
+
+.cover-ornament-bl {
+  bottom: 16px;
+  left: 16px;
+  border-right: none;
+  border-top: none;
+  border-radius: 0 0 0 3px;
+}
+
+.cover-ornament-br {
+  bottom: 16px;
+  right: 16px;
+  border-left: none;
+  border-top: none;
+  border-radius: 0 0 3px 0;
+}
+
+/* Cover body text block */
+.cover-body {
+  text-align: center;
+  padding: 28px 24px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.cover-floral {
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.25);
+  margin: 8px 0;
+}
+
+.cover-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+
+.cover-rule {
+  width: 80px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-rule span {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  padding: 0 8px;
+}
+
+.cover-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.82);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  line-height: 1.75;
+}
+
+/* Hover shimmer on closed cover */
+.leaf-cover:not(.flipped):hover .cover-front {
+  background-image:
+    linear-gradient(145deg, #c4aedc 0%, #dbb0c2 45%, #d4abcc 100%),
+    repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255, 255, 255, 0.018) 4px, rgba(255, 255, 255, 0.018) 8px);
+}
+
+/* ============================================================
+   BACK COVER FACE (leaf0 back, leaf6 back)
+   ============================================================ */
+.back-cover-face {
+  gap: 14px;
+}
+
+.bci-thanks {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem !important;
+  font-style: italic;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 24px;
+  opacity: 0.95;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.bci-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem !important;
+  color: #ffffff;
+  letter-spacing: 2px;
+  margin-top: 10px;
+  text-transform: none !important;
+}
+
+.bci-year {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  letter-spacing: 4px;
+  margin-top: 8px;
+}
+
+/* ============================================================
+   PAGE CONTENT AREA
+   ============================================================ */
+.page-content {
+  position: relative;
+  z-index: 2;
+  padding: 34px 28px 26px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-edge) transparent;
+}
+
+.page-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.page-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.page-content::-webkit-scrollbar-thumb {
+  background: var(--paper-edge);
+  border-radius: 4px;
+}
+
+/* Page corner number */
+.page-corner-num {
+  position: absolute;
+  bottom: 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.8rem;
+  color: var(--ink-lt);
+  z-index: 5;
+}
+
+.leaf-front .page-corner-num {
+  right: 20px;
+}
+
+.leaf-back .page-corner-num {
+  left: 20px;
+}
+
+/* ============================================================
+   SECTION TITLES
+   ============================================================ */
+.sec-title {
+  font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+  letter-spacing: 0.4px;
+}
+
+.sec-line {
+  width: 42px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--lavender), var(--pink));
+  margin: 6px auto 16px;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   ENDPAPER PAGE
+   ============================================================ */
+.endpaper-page {
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.ep-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  color: var(--lavender);
+  opacity: 0.22;
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.ep-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--ink-mid);
+  text-align: center;
+}
+
+/* ============================================================
+   TABLE OF CONTENTS
+   ============================================================ */
+.toc-title {
+  margin-top: 8px;
+}
+
+.toc {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.toc-list {
+  list-style: none;
+  width: 100%;
+  counter-reset: toc;
+}
+
+.toc-item {
+  counter-increment: toc;
+  display: flex;
+  align-items: baseline;
+  padding: 8px 0;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(180, 160, 130, 0.12);
+  transition: all 0.22s ease;
+}
+
+.toc-item:hover {
+  padding-left: 6px;
+  background: rgba(196, 177, 212, 0.05);
+}
+
+.toc-item::before {
+  content: counter(toc) ".";
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem;
+  color: var(--lavender-dk);
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.toc-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--paper-edge);
+  margin: 0 6px;
+  min-width: 12px;
+  align-self: center;
+  margin-bottom: 3px;
+}
+
+.toc-pg {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem;
+  color: var(--ink-lt);
+  font-style: italic;
+}
+
+/* ============================================================
+   ABOUT ME
+   ============================================================ */
+.about-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.about-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lavender), var(--pink));
+  color: #fff;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 4px;
+  box-shadow: 0 3px 12px rgba(196, 177, 212, 0.3);
+}
+
+.about-body p {
+  font-size: 0.8rem;
+  line-height: 1.72;
+  color: var(--ink-mid);
+  text-align: justify;
+}
+
+.about-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ============================================================
+   SKILLS
+   ============================================================ */
+.skills-sections {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skill-sec {
+  padding: 9px 11px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  border: 1px solid rgba(196, 177, 212, 0.1);
+}
+
+.skill-sec h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sk-icon {
+  font-size: 0.82rem;
+  opacity: 0.65;
+}
+
+.sk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sktag {
+  padding: 3px 9px;
+  background: linear-gradient(135deg, rgba(196, 177, 212, 0.11), rgba(242, 196, 196, 0.11));
+  border: 1px solid rgba(196, 177, 212, 0.18);
+  border-radius: 14px;
+  font-size: 0.67rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+}
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+.project-cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.proj {
+  padding: 11px 13px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  border: 1px solid rgba(196, 177, 212, 0.1);
+}
+
+.proj h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.proj p {
+  font-size: 0.7rem;
+  line-height: 1.58;
+  color: var(--ink-mid);
+  margin-bottom: 7px;
+}
+
+.proj-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.proj-tech {
+  display: flex;
+  gap: 4px;
+}
+
+.proj-tech span {
+  padding: 2px 7px;
+  font-size: 0.62rem;
+  font-weight: 500;
+  background: rgba(184, 212, 232, 0.18);
+  border: 1px solid rgba(184, 212, 232, 0.25);
+  border-radius: 10px;
+  color: var(--blue-dk);
+}
+
+.proj-footer a {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--lavender-dk);
+  text-decoration: none;
+}
+
+.proj-footer a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   CODING PRACTICE
+   ============================================================ */
+.coding-blocks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.code-block {
+  text-align: center;
+}
+
+.code-emoji {
+  font-size: 1.3rem;
+  margin-bottom: 2px;
+  display: block;
+}
+
+.code-block h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.code-block p {
+  font-size: 0.72rem;
+  line-height: 1.58;
+  color: var(--ink-mid);
+}
+
+.focus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.ftag {
+  padding: 3px 9px;
+  background: rgba(196, 177, 212, 0.1);
+  border: 1px solid rgba(196, 177, 212, 0.18);
+  border-radius: 13px;
+  font-size: 0.67rem;
+  color: var(--ink-mid);
+}
+
+.coding-gh {
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--ink-lt);
+  margin-top: 8px;
+}
+
+.coding-gh a {
+  color: var(--lavender-dk);
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.coding-gh a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   LEADERSHIP
+   ============================================================ */
+.lead-cards {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.lead-card {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+}
+
+.lead-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--lavender), var(--pink));
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(196, 177, 212, 0.3);
+}
+
+.lead-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lead-org {
+  font-size: 0.72rem;
+  color: var(--lavender-dk);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.lead-card p {
+  font-size: 0.7rem;
+  line-height: 1.58;
+  color: var(--ink-mid);
+}
+
+.lead-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.ltag {
+  padding: 3px 11px;
+  background: linear-gradient(135deg, rgba(242, 196, 196, 0.12), rgba(196, 177, 212, 0.12));
+  border: 1px solid rgba(196, 177, 212, 0.18);
+  border-radius: 13px;
+  font-size: 0.67rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+}
+
+/* ============================================================
+   STRENGTHS
+   ============================================================ */
+.strengths-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  flex: 1;
+}
+
+.str-card {
+  text-align: center;
+  padding: 11px 7px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  border: 1px solid rgba(196, 177, 212, 0.08);
+}
+
+.str-emoji {
+  font-size: 1.25rem;
+  margin-bottom: 3px;
+  display: block;
+}
+
+.str-card h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.str-card p {
+  font-size: 0.64rem;
+  line-height: 1.5;
+  color: var(--ink-lt);
+}
+
+.str-note {
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--ink-mid);
+  text-align: center;
+  padding: 7px 0;
+  border-top: 1px solid rgba(180, 160, 130, 0.12);
+  margin-top: 5px;
+}
+
+.str-note strong {
+  color: var(--ink);
+}
+
+/* ============================================================
+   INTERESTS
+   ============================================================ */
+.interests-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.int-row {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+}
+
+.int-icon {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  width: 28px;
+  text-align: center;
+}
+
+.int-row h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 1px;
+}
+
+.int-row p {
+  font-size: 0.7rem;
+  line-height: 1.58;
+  color: var(--ink-mid);
+}
+
+/* ============================================================
+   GOALS
+   ============================================================ */
+.goals-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.goal {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+}
+
+.goal-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--lavender);
+  opacity: 0.42;
+  flex-shrink: 0;
+  width: 28px;
+  line-height: 1;
+  padding-top: 2px;
+}
+
+.goal h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 1px;
+}
+
+.goal p {
+  font-size: 0.7rem;
+  line-height: 1.58;
+  color: var(--ink-mid);
+}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-top: 5px;
+}
+
+.contact-row {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+
+.contact-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(196, 177, 212, 0.12), rgba(242, 196, 196, 0.12));
+  border: 1px solid rgba(196, 177, 212, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  color: var(--lavender-dk);
+  flex-shrink: 0;
+}
+
+.contact-row h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.63rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ink-lt);
+  margin-bottom: 1px;
+}
+
+.contact-row a,
+.contact-row span {
+  font-size: 0.76rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.contact-row a:hover {
+  color: var(--lavender-dk);
+}
+
+.contact-closing {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--ink-lt);
+  text-align: center;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  :root {
+    --pw: 340px;
+    --ph: 500px;
+  }
+
+  .page-content {
+    padding: 26px 20px 20px;
+  }
+
+  .cover-title {
+    font-size: 1.55rem;
+  }
+
+  .sec-title {
+    font-size: 1.22rem;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --pw: 90vw;
+    --ph: 80vh;
+  }
+
+  body {
+    justify-content: flex-start;
+    padding: 20px 0;
+  }
+
+  .book-scene.open {
+    width: var(--pw);
+  }
+
+  /* single page still on mobile */
+  .book-spine {
+    display: none;
+  }
+
+  .page-content {
+    padding: 22px 16px 16px;
+  }
+
+  .controls {
+    bottom: 12px;
+    padding: 6px 14px;
+    gap: 10px;
+  }
+
+  .hint {
+    bottom: 62px;
+    font-size: 0.72rem;
+  }
+
+  .cover-title {
+    font-size: 1.45rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .page-content {
+    padding: 18px 12px 12px;
+  }
+
+  .cover-title {
+    font-size: 1.25rem;
+  }
+
+  .strengths-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .leaf,
+  .book-scene {
+    transition-duration: 0.01s;
+  }
+}

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nishtha Vadhwani — Portfolio</title>
+    <meta name="description"
+        content="Interactive portfolio of Nishtha Vadhwani — B.Tech CSE (AI) student, aspiring AI/ML & Software Developer. A digital storybook experience." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+
+    <!-- Spring petal background -->
+    <div class="flowers-bg" id="flowersBg"></div>
+
+    <!-- Controls (hidden until book opens) -->
+    <div class="controls" id="controls">
+        <button class="nav-btn" id="prevBtn" aria-label="Previous page">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <span class="page-info" id="pageInfo">Cover</span>
+        <button class="nav-btn" id="nextBtn" aria-label="Next page">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Book scene — starts narrow (cover only), expands on open -->
+    <div class="book-scene" id="bookScene">
+        <div class="book" id="book">
+
+            <!--
+              STATIC PANELS — always sit at z=0 behind all leaves.
+              Left:  endpaper visible when the book is fully open
+              Right: back-cover interior — only visible on last state
+            -->
+            <div class="page-static page-static-left">
+                <div class="endpaper">
+                    <div class="endpaper-motif">✿</div>
+                    <div class="endpaper-motif">❀</div>
+                    <div class="endpaper-motif">✿</div>
+                    <div class="endpaper-motif">❀</div>
+                    <div class="endpaper-motif">✾</div>
+                    <div class="endpaper-motif">❀</div>
+                    <div class="endpaper-motif">✿</div>
+                    <div class="endpaper-motif">❀</div>
+                    <div class="endpaper-motif">✿</div>
+                </div>
+            </div>
+
+            <div class="page-static page-static-right paper-bg"></div>
+
+            <!-- ====== LEAF 6 — innermost ====== -->
+            <div class="leaf" data-leaf="6" id="leaf6">
+                <div class="leaf-face leaf-front paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">9</span>
+                        <h2 class="sec-title">Contact</h2>
+                        <div class="sec-line"></div>
+                        <div class="contact-list">
+                            <div class="contact-row">
+                                <div class="contact-icon">✉</div>
+                                <div>
+                                    <h3>Email</h3>
+                                    <a href="mailto:wadhwani.nishtha025@gmail.com">wadhwani.nishtha025@gmail.com</a>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <div class="contact-icon">⌘</div>
+                                <div>
+                                    <h3>GitHub</h3>
+                                    <a href="https://github.com/Nishthava" target="_blank"
+                                        rel="noopener noreferrer">github.com/Nishthava</a>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <div class="contact-icon">◉</div>
+                                <div>
+                                    <h3>LinkedIn</h3>
+                                    <a href="https://www.linkedin.com/in/nishtha-vadhwani" target="_blank"
+                                        rel="noopener noreferrer">linkedin.com/in/nishtha-vadhwani</a>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <div class="contact-icon">⌖</div>
+                                <div>
+                                    <h3>Location</h3>
+                                    <span>Pune, India</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Back of leaf6 = Back inside cover (endpaper motif) -->
+                <div class="leaf-face leaf-back paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">11</span>
+                        <div class="page-content" style="align-items:center;justify-content:center; padding: 0;">
+                            <div class="endpaper-motif" style="font-size: 2rem; opacity: 0.1;">❀</div>
+                        </div>
+                        <p class="contact-closing">Thank you for reading my story.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== LEAF 5 ====== -->
+            <div class="leaf" data-leaf="5" id="leaf5">
+                <div class="leaf-face leaf-front paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">8</span>
+                        <h2 class="sec-title">Future Goals</h2>
+                        <div class="sec-line"></div>
+                        <div class="goals-list">
+                            <div class="goal">
+                                <span class="goal-num">01</span>
+                                <div>
+                                    <h3>Master AI &amp; ML</h3>
+                                    <p>Deepen expertise in machine learning, deep learning, and AI
+                                        applications to
+                                        build truly intelligent systems that solve real problems.</p>
+                                </div>
+                            </div>
+                            <div class="goal">
+                                <span class="goal-num">02</span>
+                                <div>
+                                    <h3>Full-Stack Proficiency</h3>
+                                    <p>Become proficient in end-to-end development — from designing
+                                        elegant
+                                        interfaces to building robust, scalable backends.</p>
+                                </div>
+                            </div>
+                            <div class="goal">
+                                <span class="goal-num">03</span>
+                                <div>
+                                    <h3>Create Impactful Projects</h3>
+                                    <p>Build software solutions that make a real difference — solving
+                                        problems
+                                        that matter to people and communities.</p>
+                                </div>
+                            </div>
+                            <div class="goal">
+                                <span class="goal-num">04</span>
+                                <div>
+                                    <h3>Never Stop Growing</h3>
+                                    <p>Embrace new technologies, contribute to open source, and
+                                        continuously
+                                        evolve as a developer and leader.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaf-face leaf-back paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">9</span>
+                        <h2 class="sec-title">Contact</h2>
+                        <div class="sec-line"></div>
+                        <div class="contact-list">
+                            <div class="contact-row">
+                                <div class="contact-icon">✉</div>
+                                <div>
+                                    <h3>Email</h3>
+                                    <a href="mailto:wadhwani.nishtha025@gmail.com">wadhwani.nishtha025@gmail.com</a>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <div class="contact-icon">⌘</div>
+                                <div>
+                                    <h3>GitHub</h3>
+                                    <a href="https://github.com/Nishthava" target="_blank"
+                                        rel="noopener noreferrer">github.com/Nishthava</a>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <div class="contact-icon">◉</div>
+                                <div>
+                                    <h3>LinkedIn</h3>
+                                    <a href="https://www.linkedin.com/in/nishtha-vadhwani" target="_blank"
+                                        rel="noopener noreferrer">linkedin.com/in/nishtha-vadhwani</a>
+                                </div>
+                            </div>
+                            <div class="contact-row">
+                                <div class="contact-icon">⌖</div>
+                                <div>
+                                    <h3>Location</h3>
+                                    <span>Pune, India</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== LEAF 4 ====== -->
+            <div class="leaf" data-leaf="4" id="leaf4">
+                <div class="leaf-face leaf-front paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">6</span>
+                        <h2 class="sec-title">Strengths</h2>
+                        <div class="sec-line"></div>
+                        <div class="strengths-grid">
+                            <div class="str-card">
+                                <span class="str-emoji">🧠</span>
+                                <h3>Problem Solving</h3>
+                                <p>Analytical thinker who breaks down complex problems into elegant,
+                                    manageable
+                                    solutions.</p>
+                            </div>
+                            <div class="str-card">
+                                <span class="str-emoji">💬</span>
+                                <h3>Communication</h3>
+                                <p>Clear and effective communicator, skilled at presenting ideas and
+                                    collaborating
+                                    in teams.</p>
+                            </div>
+                            <div class="str-card">
+                                <span class="str-emoji">🌟</span>
+                                <h3>Leadership</h3>
+                                <p>Natural leader who inspires, takes initiative, and mentors peers with
+                                    empathy.
+                                </p>
+                            </div>
+                            <div class="str-card">
+                                <span class="str-emoji">🔍</span>
+                                <h3>Curiosity</h3>
+                                <p>Driven by an insatiable desire to learn new technologies and explore
+                                    cutting-edge ideas.</p>
+                            </div>
+                        </div>
+                        <p class="str-note">Able to <strong>manage multiple responsibilities effectively</strong>
+                            and consistently <strong>complete tasks on time</strong>.</p>
+                    </div>
+                </div>
+                <div class="leaf-face leaf-back paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">7</span>
+                        <h2 class="sec-title">Interests</h2>
+                        <div class="sec-line"></div>
+                        <div class="interests-list" style="gap: 12px;">
+                            <div class="int-row">
+                                <span class="int-icon">🚀</span>
+                                <div>
+                                    <h3>Building Tech Projects</h3>
+                                    <p>From concept to deployment — creating applications that solve
+                                        problems.</p>
+                                </div>
+                            </div>
+                            <div class="int-row">
+                                <span class="int-icon">🧩</span>
+                                <div>
+                                    <h3>Problem Solving</h3>
+                                    <p>Cracking tough algorithms and finding elegant solutions.</p>
+                                </div>
+                            </div>
+                            <div class="int-row">
+                                <span class="int-icon">🤖</span>
+                                <div>
+                                    <h3>AI Exploration</h3>
+                                    <p>Fascinated by machine learning and AI's transformative potential.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="int-row">
+                                <span class="int-icon">⚡</span>
+                                <div>
+                                    <h3>Backend Development</h3>
+                                    <p>Building scalable server-side systems and APIs.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== LEAF 3 ====== -->
+            <div class="leaf" data-leaf="3" id="leaf3">
+                <div class="leaf-face leaf-front paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">4</span>
+                        <h2 class="sec-title">Coding Practice</h2>
+                        <div class="sec-line"></div>
+                        <div class="coding-blocks">
+                            <div class="code-block">
+                                <span class="code-emoji">🐍</span>
+                                <h3>Python Problem Solving</h3>
+                                <p>Consistently practicing algorithm design and problem solving —
+                                    building a
+                                    strong foundation in computational thinking.</p>
+                            </div>
+                            <div class="code-block">
+                                <span class="code-emoji">☕</span>
+                                <h3>Java Problem Solving</h3>
+                                <p>Strengthening OOP concepts and data structure implementations through
+                                    structured exercises.</p>
+                            </div>
+                            <div class="code-block">
+                                <span class="code-emoji">🎯</span>
+                                <h3>Focus Areas</h3>
+                                <div class="focus-tags">
+                                    <span class="ftag">Arrays</span>
+                                    <span class="ftag">Loops</span>
+                                    <span class="ftag">Recursion</span>
+                                    <span class="ftag">Algorithms</span>
+                                    <span class="ftag">String Manipulation</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="coding-gh">
+                            <span>All work documented on</span>
+                            <a href="https://github.com/Nishthava" target="_blank" rel="noopener noreferrer">GitHub
+                                ↗</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaf-face leaf-back paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">5</span>
+                        <h2 class="sec-title">Leadership &amp; Activities</h2>
+                        <div class="sec-line"></div>
+                        <div class="lead-cards" style="gap: 15px;">
+                            <div class="lead-card">
+                                <div class="lead-badge">VP</div>
+                                <div>
+                                    <h3>Vice President</h3>
+                                    <p class="lead-org">Ent. Club</p>
+                                    <p>Leading initiatives and fostering an entrepreneurial mindset
+                                        among peers.</p>
+                                </div>
+                            </div>
+                            <div class="lead-card">
+                                <div class="lead-badge">OC</div>
+                                <div>
+                                    <h3>Organising Committee</h3>
+                                    <p class="lead-org">Tech Fest</p>
+                                    <p>Coordinating technical events and managing logistics.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== LEAF 2 ====== -->
+            <div class="leaf" data-leaf="2" id="leaf2">
+                <div class="leaf-face leaf-front paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">2</span>
+                        <h2 class="sec-title">Skills</h2>
+                        <div class="sec-line"></div>
+                        <div class="skills-sections">
+                            <div class="skill-sec">
+                                <h3><span class="sk-icon">⟨/⟩</span> Programming Languages</h3>
+                                <div class="sk-tags">
+                                    <span class="sktag">Python</span>
+                                    <span class="sktag">Java</span>
+                                    <span class="sktag">JavaScript</span>
+                                    <span class="sktag">SQL</span>
+                                </div>
+                            </div>
+                            <div class="skill-sec">
+                                <h3><span class="sk-icon">◈</span> Web Development</h3>
+                                <div class="sk-tags">
+                                    <span class="sktag">HTML</span>
+                                    <span class="sktag">CSS</span>
+                                    <span class="sktag">JavaScript</span>
+                                    <span class="sktag">Node.js</span>
+                                    <span class="sktag">Tailwind</span>
+                                </div>
+                            </div>
+                            <div class="skill-sec">
+                                <h3><span class="sk-icon">⬡</span> Concepts</h3>
+                                <div class="sk-tags">
+                                    <span class="sktag">Data Structures</span>
+                                    <span class="sktag">Arrays</span>
+                                    <span class="sktag">Recursion</span>
+                                    <span class="sktag">APIs</span>
+                                    <span class="sktag">Databases</span>
+                                    <span class="sktag">ML Basics</span>
+                                </div>
+                            </div>
+                            <div class="skill-sec">
+                                <h3><span class="sk-icon">⚙</span> Tools</h3>
+                                <div class="sk-tags">
+                                    <span class="sktag">Git</span>
+                                    <span class="sktag">GitHub</span>
+                                    <span class="sktag">VS Code</span>
+                                    <span class="sktag">Canva</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaf-face leaf-back paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">3</span>
+                        <h2 class="sec-title">Projects</h2>
+                        <div class="sec-line"></div>
+                        <div class="project-cards">
+                            <div class="proj">
+                                <h3>Portfolio Website</h3>
+                                <p>Interactive 3D book portfolio with smooth animations.</p>
+                                <div class="proj-tech">
+                                    <span>HTML</span><span>CSS</span><span>JS</span>
+                                </div>
+                            </div>
+                            <div class="proj">
+                                <h3>Backend API</h3>
+                                <p>RESTful API with database integration.</p>
+                                <div class="proj-tech">
+                                    <span>Node.js</span><span>APIs</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== LEAF 1 ====== -->
+            <div class="leaf" data-leaf="1" id="leaf1">
+                <div class="leaf-face leaf-front paper-bg">
+                    <div class="page-content">
+                        <h2 class="sec-title toc-title">Table of Contents</h2>
+                        <div class="sec-line"></div>
+                        <nav class="toc">
+                            <ol class="toc-list">
+                                <li class="toc-item" data-goto="2"><span class="toc-name">About Me</span><span
+                                        class="toc-dots"></span><span class="toc-pg">1</span></li>
+                                <li class="toc-item" data-goto="2"><span class="toc-name">Skills</span><span
+                                        class="toc-dots"></span><span class="toc-pg">2</span></li>
+                                <li class="toc-item" data-goto="3"><span class="toc-name">Projects</span><span
+                                        class="toc-dots"></span><span class="toc-pg">3</span></li>
+                                <li class="toc-item" data-goto="3"><span class="toc-name">Coding Practice</span><span
+                                        class="toc-dots"></span><span class="toc-pg">4</span></li>
+                                <li class="toc-item" data-goto="4"><span class="toc-name">Leadership &amp;
+                                        Activities</span><span class="toc-dots"></span><span class="toc-pg">5</span>
+                                </li>
+                                <li class="toc-item" data-goto="4"><span class="toc-name">Strengths</span><span
+                                        class="toc-dots"></span><span class="toc-pg">6</span></li>
+                                <li class="toc-item" data-goto="5"><span class="toc-name">Interests</span><span
+                                        class="toc-dots"></span><span class="toc-pg">7</span></li>
+                                <li class="toc-item" data-goto="5"><span class="toc-name">Future Goals</span><span
+                                        class="toc-dots"></span><span class="toc-pg">8</span></li>
+                                <li class="toc-item" data-goto="6"><span class="toc-name">Contact</span><span
+                                        class="toc-dots"></span><span class="toc-pg">9</span></li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+                <div class="leaf-face leaf-back paper-bg">
+                    <div class="page-content">
+                        <span class="page-corner-num">1</span>
+                        <h2 class="sec-title">About Me</h2>
+                        <div class="sec-line"></div>
+                        <div class="about-body">
+                            <p>Hi! I'm <strong>Nishtha Vadhwani</strong>, a B.Tech Computer Science Engineering (AI)
+                                student with a deep passion for technology.</p>
+                            <p>I love turning ideas into reality through code — from front-end interfaces to machine
+                                learning systems.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== LEAF 0 — COVER (outermost) ====== -->
+            <div class="leaf leaf-cover" data-leaf="0" id="leaf0">
+                <div class="leaf-face leaf-front cover-front">
+                    <div class="cover-ornament cover-ornament-tl"></div>
+                    <div class="cover-ornament cover-ornament-tr"></div>
+                    <div class="cover-ornament cover-ornament-bl"></div>
+                    <div class="cover-ornament cover-ornament-br"></div>
+                    <div class="cover-page-stack"></div>
+                    <div class="cover-body">
+                        <div class="cover-floral">❀</div>
+                        <h1 class="cover-title">About<br />Nishtha Vadhwani</h1>
+                        <div class="cover-rule"><span>✿</span></div>
+                        <p class="cover-subtitle">B.Tech CSE (AI)<br />Aspiring AI/ML &amp; Software Developer</p>
+                        <div class="cover-floral">✾</div>
+                    </div>
+                </div>
+                <div class="leaf-face leaf-back paper-bg">
+                    <div class="page-content" style="align-items:center;justify-content:center;">
+                        <div class="endpaper-motif" style="font-size: 2rem; opacity: 0.1;">✿</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /.book -->
+
+        <!-- BACK COVER OVERLAY (matches front cover design) -->
+        <div id="back-cover-panel" class="cover-front">
+            <div class="cover-ornament cover-ornament-tl"></div>
+            <div class="cover-ornament cover-ornament-tr"></div>
+            <div class="cover-ornament cover-ornament-bl"></div>
+            <div class="cover-ornament cover-ornament-br"></div>
+            <div class="cover-body">
+                <div class="cover-floral">❀</div>
+                <p class="bci-thanks"
+                    style="font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-style:italic; color:white; margin-bottom: 20px;">
+                    Thank you for reading my story.</p>
+                <div class="cover-rule"><span>✿</span></div>
+                <p class="bci-name"
+                    style="font-family:'Playfair Display',serif; font-size:1.2rem; color:white; letter-spacing:2px;">
+                    Nishtha Vadhwani</p>
+                <p class="bci-year"
+                    style="font-family:'Inter',sans-serif; font-size:0.8rem; color:rgba(255,255,255,0.7); margin-top:10px; letter-spacing:4px;">
+                    2026</p>
+                <div class="cover-floral" style="margin-top:20px;">✾</div>
+            </div>
+        </div>
+
+        <!-- Hardcover spine / depth illusion (right side of closed book) -->
+        <div class="book-spine" id="bookSpine"></div>
+
+    </div><!-- /.book-scene -->
+
+    <!-- Hint bar -->
+    <div class="hint" id="hint">Click the cover to open the book</div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
