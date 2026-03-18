@@ -253,9 +253,55 @@
     }
   }, { passive: true });
 
+  // ── Falling spring petals ─────────────────────────────────
+  function initPetals() {
+    if (!flowersBg) return;
+    
+    const petalCount = 45; // Number of petals on screen
+    const colors = ['var(--pink)', 'var(--lavender)', 'var(--blue)', 'var(--pink-lt)', 'var(--lavender-lt)']; 
+    const shapes = ['✿', '❀', '✾', '🌸', '💮'];
+    
+    for (let i = 0; i < petalCount; i++) {
+      createPetal(colors, shapes);
+    }
+  }
+
+  function createPetal(colors, shapes) {
+    const petal = document.createElement('div');
+    petal.classList.add('petal');
+    
+    // Random properties
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    
+    petal.textContent = shape;
+    petal.style.color = color;
+    
+    // Random positioning, size, and animation
+    const size = Math.random() * 1.6 + 0.6; // 0.6rem to 2.2rem
+    petal.style.fontSize = `${size}rem`;
+    petal.style.left = `${Math.random() * 100}vw`; // random horizontal start
+    
+    // Animation duration and delay
+    const duration = Math.random() * 12 + 8; // 8s to 20s
+    // negative delay starts them at different points in their animation
+    const delay = Math.random() * -20; 
+    petal.style.animationDuration = `${duration}s`;
+    petal.style.animationDelay = `${delay}s`; 
+    
+    // Random drift and rotation
+    const driftX = (Math.random() - 0.5) * 300; // -150px to 150px drift
+    const rot = (Math.random() * 2 - 1) * 720; // -720deg to 720deg rotation
+    petal.style.setProperty('--drift-x', `${driftX}px`);
+    petal.style.setProperty('--rot', `${rot}deg`);
+    
+    flowersBg.appendChild(petal);
+  }
+
   // ── Initialise ────────────────────────────────────────────
   updateZ();
   updateSceneSize();   // ensures scene is narrow (no .open) at start
   updateUI();
+  initPetals();
 
 })();
