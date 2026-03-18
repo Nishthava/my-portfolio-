@@ -144,30 +144,51 @@
     const steps = Math.abs(target - state);
     let delay = 0;
 
+    let flipDurMs = 800; // default 0.8s fallback
+    try {
+      const cssVal = getComputedStyle(document.documentElement).getPropertyValue('--flip-dur');
+      if (cssVal) flipDurMs = parseFloat(cssVal) * 1000;
+    } catch (e) {}
+    const halfDur = flipDurMs / 2;
+
     for (let s = 0; s < steps; s++) {
       setTimeout(() => {
         if (dir > 0) {
           // Flipping forward: flip leaf[state]
           const leaf = leaves[state];
           leaf.classList.add('flipping');
-          leaf.style.zIndex = 999;
+          // Start: earlier pages track top on the right side
+          leaf.style.zIndex = 2000 - s;
           leaf.classList.add('flipped');
           playFlip();
+          
+          // Switch z-index exactly halfway when edge-on so they stack properly on left
+          setTimeout(() => {
+            if (leaf.classList.contains('flipping')) leaf.style.zIndex = 2000 + s; 
+          }, halfDur);
+          
           state++;
         } else {
           // Flipping backward: un-flip leaf[state-1]
           state--;
           const leaf = leaves[state];
           leaf.classList.add('flipping');
-          leaf.style.zIndex = 999;
+          // Start: later pages track top on the left side
+          leaf.style.zIndex = 2000 - s;
           leaf.classList.remove('flipped');
           playFlip();
+          
+          // Switch z-index exactly halfway when edge-on so they stack properly on right
+          setTimeout(() => {
+            if (leaf.classList.contains('flipping')) leaf.style.zIndex = 2000 + s;
+          }, halfDur);
         }
         // Update scene width at the cover transitions
         updateSceneSize();
         updateUI();
       }, delay);
-      delay += (steps === 1 ? 0 : 300);
+      // Clean, rapid cascade
+      delay += (steps === 1 ? 0 : 120); 
     }
 
     // Clean up after all animations
@@ -175,7 +196,7 @@
       leaves.forEach(l => l.classList.remove('flipping'));
       updateZ();
       isAnimating = false;
-    }, delay + ~~(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--flip-dur')) * 1000) + 50);
+    }, delay + flipDurMs + 50);
   }
 
   function flipForward() { flipToState(state + 1); }
